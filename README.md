@@ -11,8 +11,8 @@ A full-stack multi-agent code review system powered by LangGraph and Groq. It cl
 
 Scanning an entire codebase in a single prompt can mix security risks, logic bugs, and high-level architecture notes together. This project splits the workflow into focused stages using LangGraph:
 
-- **Context Preparation (`loader`):** Clones the target repository with shallow depth (`depth=1`), filters for common code and markup extensions while skipping `.git`, `node_modules`, `.venv`, `build`, and `dist`, prioritizes backend/source files, caps per-file line counts and total context budget, and guards against path traversal.
-- **Parallel Specialist Audits (`security` & `bug_hunter`):** Runs a cybersecurity specialist scan and a QA bug-hunter scan concurrently from the shared state.
+- **Context Preparation (`loader`):** Clones the target repository with shallow depth (`depth=1`) into an isolated temporary directory, guards against path traversal, filters for common code and markup extensions while skipping `.git`, `node_modules`, `.venv`, `build`, and `dist`, prioritizes core files (backend ahead of frontend, HTML, and other files), and enforces a `10,000`-character context budget to stay within free-tier rate limits and keep latency predictable.
+- **Parallel Specialist Audits (`security` & `bug_hunter`):** Runs a cybersecurity specialist scan and a QA bug-hunter scan concurrently from the shared state, treating repository content inside `<untrusted_repo_code>` boundaries strictly as untrusted data rather than instructions.
 - **Executive Synthesis (`architect`):** Combines the repository context along with the security and bug findings into a structured Markdown review covering architecture overview, strengths, security table, bug table, and prioritized recommendations.
 - **Inline Quality Evaluation:** Computes a structural compliance score (headers or Markdown tables) and runs an inline LLM quality judge (`1` to `5`) on the generated review before returning results to the UI.
 
@@ -51,15 +51,27 @@ Sentry is initialized in FastAPI to capture runtime exceptions and trace request
 <img width="1024" height="480" alt="image" src="https://github.com/user-attachments/assets/1304339a-ff7b-49cc-86df-8c0dcc62f6be" />
 
 ---
+
 ## Demo Video
 
 **[Watch the Live Walkthrough](https://drive.google.com/file/d/1U1Z6Ouu9RoYLLLwqx_h2-mbjB0jaZAD3/view?usp=sharing)**
 
 A complete end-to-end walkthrough of the deployed application analyzing a live GitHub repository—covering BYOK API key authentication, parallel multi-agent execution, inline quality evaluation metrics, and the synthesized Markdown engineering report.
 
+---
+
 ## Key Features
 
 - **BYOK Support with Environment Fallback:** Accepts a user-supplied Groq API key per request (`groq_api_key` in the UI/API) without storing keys persistently, falling back to `GROQ_API_KEY` when configured on the server.
 - **Parallel LangGraph Execution:** Runs `security` and `bug_hunter` concurrently before `architect` generates the final report.
+- **Untrusted Repository Guardrails:** Clones with `depth=1` into temporary directories with path-traversal checks, prioritizes high-impact files within a `10,000`-character budget, and wraps untrusted code and review outputs in boundary tags with system-level anti-injection rules.
 - **Inline Evaluation Banner:** Displays structural compliance and an LLM quality judge score right above the rendered Markdown review in the web UI.
 - **Automated CI/CD Pipeline:** Validates Python dependencies and syntax (`python -m compileall`) and builds the Docker image on pushes and pull requests to `main`.
+
+---
+
+## Trade-Offs & Limitations
+
+- **Bounded Context vs. Full-Repo Coverage:** The `10,000`-character cap and priority ordering keep free-tier token usage and response times predictable, which means large repositories truncate lower-priority or peripheral files.
+- **Prompt Boundaries Are Probabilistic:** XML boundary tags and system instructions reduce prompt-injection risk in untrusted repositories, though no prompt-level defense is a hard security guarantee.
+- **Free-Tier Hosting:** Render free instances can experience cold-start delays on initial requests after idle periods.
