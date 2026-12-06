@@ -11,6 +11,9 @@ from dotenv import load_dotenv
 env_path = Path(__file__).resolve().parent.parent / '.env'
 load_dotenv(dotenv_path=env_path)
 
+DEFAULT_MODEL = "openai/gpt-oss-20b"
+
+
 # 1. Define the Shared State for the Graph
 class AnalysisState(TypedDict):
     repo_url: str
@@ -20,6 +23,7 @@ class AnalysisState(TypedDict):
     bug_findings: str
     final_review: str
 
+
 # 2. Define Node Functions
 
 def load_and_parse_node(state: AnalysisState):
@@ -28,8 +32,8 @@ def load_and_parse_node(state: AnalysisState):
     with tempfile.TemporaryDirectory() as temp_repo_path:
         # Note: In production or async settings, handle tempdir persistence carefully if needed.
         target_files = clone_repo_to_temp(state["repo_url"], temp_repo_path)
-        parsed_data = parse_repo(target_files)
-        
+        parsed_data = parse_repo(target_files, base_temp_dir=temp_repo_path)
+
         MAX_TOTAL_CHARS = 10000
         assembled_context = ""
         current_chars = 0
@@ -39,11 +43,11 @@ def load_and_parse_node(state: AnalysisState):
             file_path = file_data["file_path"]
             content = file_data["content"]
             file_block = f"File Path: {file_path}\nContent:\n{content}\n\n"
-            
+
             if current_chars + len(file_block) > MAX_TOTAL_CHARS:
                 truncated_flag = True
                 break
-                
+
             assembled_context += file_block
             current_chars += len(file_block)
 
@@ -55,12 +59,13 @@ def load_and_parse_node(state: AnalysisState):
 
         return {"assembled_context": assembled_context}
 
+
 def security_node(state: AnalysisState):
     """Agent 1: Security Specialist"""
     print("--- [GRAPH NODE] Security Specialist Scanning ---")
     llm = ChatGroq(
-        api_key=state["api_key"], 
-        model_name="openai/gpt-oss-20b", 
+        api_key=state["api_key"],
+        model_name=DEFAULT_MODEL,
         temperature=0.1,
         max_tokens=3000
     )
@@ -75,12 +80,13 @@ def security_node(state: AnalysisState):
     response = llm.invoke(messages)
     return {"security_findings": response.content}
 
+
 def bug_hunter_node(state: AnalysisState):
     """Agent 2: Bug Hunter"""
     print("--- [GRAPH NODE] Bug Hunter Scanning Logic ---")
     llm = ChatGroq(
-        api_key=state["api_key"], 
-        model_name="openai/gpt-oss-20b", 
+        api_key=state["api_key"],
+        model_name=DEFAULT_MODEL,
         temperature=0.1,
         max_tokens=3000
     )
@@ -95,12 +101,13 @@ def bug_hunter_node(state: AnalysisState):
     response = llm.invoke(messages)
     return {"bug_findings": response.content}
 
+
 def architect_node(state: AnalysisState):
     """Agent 3: Lead Architect Synthesis"""
     print("--- [GRAPH NODE] Lead Architect Synthesizing Review ---")
     llm = ChatGroq(
-        api_key=state["api_key"], 
-        model_name="openai/gpt-oss-20b", 
+        api_key=state["api_key"],
+        model_name=DEFAULT_MODEL,
         temperature=0.1,
         max_tokens=6000
     )
@@ -126,6 +133,7 @@ def architect_node(state: AnalysisState):
     response = llm.invoke(messages)
     return {"final_review": response.content}
 
+
 # 3. Build and Compile the Workflow Graph
 workflow = StateGraph(AnalysisState)
 
@@ -146,6 +154,7 @@ workflow.add_edge("architect", END)
 # Compile the graph into an executable app
 app_graph = workflow.compile()
 
+
 # 4. Main Entry Point Called by FastAPI
 def analyze_codebase(repo_url: str, api_key: str = None):
     active_api_key = api_key or os.getenv("GROQ_API_KEY")
@@ -164,5 +173,5 @@ def analyze_codebase(repo_url: str, api_key: str = None):
     print("--- [LANGGRAPH] Executing analysis graph workflow ---")
     final_state = app_graph.invoke(initial_state)
     print("--- [COMPLETE] Graph analysis finished successfully! ---")
-    
+
     return final_state["final_review"]
