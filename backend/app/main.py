@@ -54,7 +54,7 @@ class RepoRequest(BaseModel):
     repo_url: str
     groq_api_key: Optional[SecretStr] = None
 
-from .agent_crew import app_graph
+from .agent_crew import app_graph, DEFAULT_MODEL
 
 def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -> dict:
     has_headers = bool(re.search(r'^#{1,3}\s+', review_text, re.MULTILINE))
@@ -66,7 +66,7 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
         try:
             eval_llm = ChatGroq(
                 api_key=api_key,
-                model_name="openai/gpt-oss-20b",
+                model_name=DEFAULT_MODEL,
                 temperature=0.1
             )
             
@@ -76,7 +76,7 @@ Repository Context:
 {code_context[:5000]}
 
 AI Code Review:
-{review_text[:3000]}
+{review_text[:6000]}
 
 Task: Rate the actionability and factual grounding on a scale of 1 to 5.
 Output format: Return ONLY a single integer score from 1 to 5."""
