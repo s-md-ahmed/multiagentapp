@@ -51,6 +51,11 @@ Sentry is initialized in FastAPI to capture runtime exceptions and trace request
 <img width="1024" height="480" alt="image" src="https://github.com/user-attachments/assets/1304339a-ff7b-49cc-86df-8c0dcc62f6be" />
 
 ---
+## Demo Video
+
+**[Watch the Live Walkthrough](https://drive.google.com/file/d/1U1Z6Ouu9RoYLLLwqx_h2-mbjB0jaZAD3/view?usp=sharing)**
+
+A complete end-to-end walkthrough of the deployed application analyzing a live GitHub repository—covering BYOK API key authentication, parallel multi-agent execution, inline quality evaluation metrics, and the synthesized Markdown engineering report.
 
 ## Key Features
 
