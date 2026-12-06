@@ -253,12 +253,18 @@ body {
 
 .markdown-content table {
     width: 100%;
+    table-layout: auto;
     border-collapse: collapse;
+    margin-top: 15px;
+    margin-bottom: 15px;
 }
 
-.markdown-content th, .markdown-content td {
+.markdown-content th,
+.markdown-content td {
+    padding: 12px 16px;
     border: 1px solid #1e293b;
-    padding: 0.5rem;
+    border-bottom: 1px solid #333;
+    text-align: left;
 }
 
 .markdown-content h1, .markdown-content h2, .markdown-content h3 {
@@ -277,19 +283,4 @@ footer {
     text-align: center;
     font-size: 0.75rem;
     color: #475569;
-}
-/* Ensure the markdown result table fills the card and handles columns evenly */
-.markdown-content table {
-    width: 100%;
-    table-layout: auto;
-    border-collapse: collapse;
-    margin-top: 15px;
-    margin-bottom: 15px;
-}
-
-.markdown-content th, 
-.markdown-content td {
-    padding: 12px 16px;
-    border-bottom: 1px solid #333;
-    text-align: left;
 }
