@@ -58,4 +58,5 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 - **Notes:** Verified LangSmith step/token tracing (`loader`, `bug_hunter`, `security`, `architect`) and Sentry `RateLimitError` (`429`) capture with API keys redacted.
 
 ### Screenshots
-<!-- Paste TC-05 screenshots here -->
+<img width="862" height="908" alt="image" src="https://github.com/user-attachments/assets/66140da9-cbb2-4b73-9631-94af21d38cde" />
+
