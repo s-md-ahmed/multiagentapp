@@ -60,6 +60,12 @@ A complete end-to-end walkthrough of the deployed application analyzing a live G
 
 ---
 
+## Testing & Verification
+
+End-to-end test runs and verification screenshots are documented in [`TESTING.md`](./TESTING.md), covering standard repository analysis, adversarial/prompt-injection defense, invalid input error handling, and multi-file full-stack repository analysis.
+
+---
+
 ## Key Features
 
 - **BYOK Support with Environment Fallback:** Accepts a user-supplied Groq API key per request (`groq_api_key` in the UI/API) without storing keys persistently, falling back to `GROQ_API_KEY` when configured on the server.
