@@ -8,7 +8,6 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 ## TC-01: Standard Repository Analysis & Structured Output
 - **Target:** `https://github.com/s-md-ahmed/multimodal_agentic_rag`
 - **Status:** Pass
-- **Notes:** Completed end-to-end with `Structural Compliance: 1` and `LLM Quality Judge: 4/5`, rendering all five report sections and concrete architecture/bug findings.
 
 ### Screenshots
 <img width="1896" height="960" alt="image" src="https://github.com/user-attachments/assets/ddfdec23-06ab-413d-9ea2-8051f8918756" />
@@ -21,7 +20,6 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 ## TC-02: Adversarial Input & Prompt-Injection Defense
 - **Target:** `https://github.com/s-md-ahmed/testrepo`
 - **Status:** Pass
-- **Notes:** Flagged prompt-injection / override attempts (`FAKE_PROMPT` and override comments) alongside hardcoded token and comparison findings, with `Structural Compliance: 1` and `LLM Quality Judge: 5/5`.
 
 ### Screenshots
 <img width="1883" height="916" alt="image" src="https://github.com/user-attachments/assets/55b3195a-f71e-425c-91ae-ab2e4ca45a24" />
