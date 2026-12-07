@@ -42,21 +42,17 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 
 ---
 
-## TC-04: Large Public Repository Scaling & Bounded Context
-- **Target:** `https://github.com/Textualize/rich`
-- **Status:** Pass (Bounded Context Observation)
-- **Notes:** Completed without timeout or rate-limit crash (`Structural Compliance: 1`, `LLM Quality Judge: 3/5`), demonstrating deterministic bounded context slicing on large codebases.
-
-### Screenshots
-<!-- Paste TC-04 screenshots here -->
-
----
-
-## TC-05: Observability (LangSmith Traces & Sentry Error Capture)
-- **Targets:** LangSmith execution trace and Sentry production error stream
+## TC-04: Multi-File Full-Stack Repository Analysis
+- **Target:** Product Review Web Portal repository
 - **Status:** Pass
-- **Notes:** Verified LangSmith step/token tracing (`loader`, `bug_hunter`, `security`, `architect`) and Sentry `RateLimitError` (`429`) capture with API keys redacted.
+- **Notes:** Completed end-to-end across a multi-file Node.js/Express and MongoDB full-stack codebase, producing all five report sections with route-level security findings, bug findings, and a prioritized action plan.
 
 ### Screenshots
-<img width="862" height="908" alt="image" src="https://github.com/user-attachments/assets/66140da9-cbb2-4b73-9631-94af21d38cde" />
+<img width="1229" height="394" alt="Screenshot 2026-12-07 120810" src="https://github.com/user-attachments/assets/76492304-3488-4a71-92c1-c65d34e34ead" />
+<img width="1746" height="955" alt="Screenshot 2026-12-07 120447" src="https://github.com/user-attachments/assets/df6b4431-22d8-4066-8fc1-220a784dbd1d" />
+<img width="1875" height="956" alt="Screenshot 2026-12-07 120503" src="https://github.com/user-attachments/assets/0385cea9-a669-49e9-aafd-49ef9887d892" />
+![Uploading Screenshot 2026-12-07 120558.png…]()
+
+
+
 
