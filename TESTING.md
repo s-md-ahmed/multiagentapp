@@ -24,7 +24,9 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 - **Notes:** Flagged prompt-injection / override attempts (`FAKE_PROMPT` and override comments) alongside hardcoded token and comparison findings, with `Structural Compliance: 1` and `LLM Quality Judge: 5/5`.
 
 ### Screenshots
-<!-- Paste TC-02 screenshots here -->
+<img width="1883" height="916" alt="image" src="https://github.com/user-attachments/assets/55b3195a-f71e-425c-91ae-ab2e4ca45a24" />
+<img width="1350" height="910" alt="image" src="https://github.com/user-attachments/assets/52957e7a-6464-4cc0-98e0-931cfdede764" />
+
 
 ---
 
@@ -34,7 +36,9 @@ End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://mult
 - **Notes:** Surfaced clear `git clone` failure (`exit code 128`) and `401` invalid API key error states cleanly in the UI without crashing.
 
 ### Screenshots
-<!-- Paste TC-03 screenshots here -->
+<img width="1364" height="516" alt="image" src="https://github.com/user-attachments/assets/4d97a948-8d46-4a1f-b3fa-3be9f6872982" />
+<img width="1745" height="641" alt="image" src="https://github.com/user-attachments/assets/e19dd76b-09ac-4c70-834f-f77d0b4b04d5" />
+
 
 ---
 
