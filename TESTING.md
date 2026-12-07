@@ -1,7 +1,7 @@
 # Testing & Verification — Multi-Agent Code Reviewer
 
 ## Overview
-End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://multiagentapp-7zwv.onrender.com`) covering functional runs, prompt-injection/security checks, invalid input handling, large-repository scaling, and observability.
+End-to-end verification of the deployed Multi-Agent Code Reviewer (`https://multiagentapp-7zwv.onrender.com`) covering functional runs, prompt-injection/security checks, invalid input handling, multi-file full-stack repository analysis.
 
 ---
 
