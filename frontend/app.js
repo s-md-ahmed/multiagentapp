@@ -94,7 +94,7 @@ async function startAnalysis() {
             </div>
         `;
 
-        markdownOutput.innerHTML = marked.parse(data.markdown);
+        markdownOutput.innerHTML = DOMPurify.sanitize(marked.parse(data.markdown));
 
         resultSection.classList.remove('hidden');
         resultSection.style.display = 'block';
