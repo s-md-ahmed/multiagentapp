@@ -45,10 +45,6 @@ def serve_frontend():
         return FileResponse(str(index_file))
     return {"error": "index.html not found in frontend directory"}
 
-@app.get("/sentry-debug")
-async def trigger_error():
-    division_by_zero = 1 / 0
-
 class RepoRequest(BaseModel):
     repo_url: str
     groq_api_key: Optional[SecretStr] = None
@@ -107,8 +103,7 @@ Output format: Return ONLY a single integer score from 1 to 5."""
 @app.post("/analyze")
 def analyze_repo(request: RepoRequest):
     try:
-        raw_user_key = request.groq_api_key.get_secret_value() if request.groq_api_key else None
-        active_api_key = raw_user_key or os.getenv("GROQ_API_KEY")
+        active_api_key = request.groq_api_key
         if not active_api_key:
             raise HTTPException(status_code=400, detail="No Groq API key provided.")
 
