@@ -1,3 +1,4 @@
+from pydantic import SecretStr
 import os
 import tempfile
 from pathlib import Path
@@ -28,7 +29,7 @@ def _wrap_untrusted_code(code_context: str) -> str:
 # 1. Define the Shared State for the Graph
 class AnalysisState(TypedDict):
     repo_url: str
-    api_key: str
+    api_key: SecretStr
     assembled_context: str
     security_findings: str
     bug_findings: str
@@ -167,25 +168,3 @@ workflow.add_edge("architect", END)
 
 # Compile the graph into an executable app
 app_graph = workflow.compile()
-
-
-# 4. Main Entry Point Called by FastAPI
-def analyze_codebase(repo_url: str, api_key: str = None):
-    active_api_key = api_key or os.getenv("GROQ_API_KEY")
-    if not active_api_key:
-        raise ValueError("No Groq API key provided. Please pass a valid BYOK key.")
-
-    initial_state = {
-        "repo_url": repo_url,
-        "api_key": active_api_key,
-        "assembled_context": "",
-        "security_findings": "",
-        "bug_findings": "",
-        "final_review": ""
-    }
-
-    print("--- [LANGGRAPH] Executing analysis graph workflow ---")
-    final_state = app_graph.invoke(initial_state)
-    print("--- [COMPLETE] Graph analysis finished successfully! ---")
-
-    return final_state["final_review"]
