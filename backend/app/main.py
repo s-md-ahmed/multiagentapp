@@ -61,7 +61,7 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
         try:
             eval_llm = ChatGroq(
                 api_key=api_key,
-                model_name=DEFAULT_MODEL,
+                model_name="qwen/qwen3.8-27b",
                 temperature=0.1
             )
 
