@@ -56,10 +56,11 @@ def load_and_parse_node(state: AnalysisState):
             content = file_data["content"]
             file_block = f"File Path: {file_path}\nContent:\n{content}\n\n"
 
-            if current_chars + len(file_block) > MAX_TOTAL_CHARS:
+            remaining = MAX_TOTAL_CHARS - current_chars
+            if len(file_block) > remaining:
+                assembled_context += file_block[:remaining]
                 truncated_flag = True
                 break
-
             assembled_context += file_block
             current_chars += len(file_block)
 
