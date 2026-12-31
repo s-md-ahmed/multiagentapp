@@ -54,6 +54,11 @@ from .agent_crew import app_graph, DEFAULT_MODEL
 # A different model from the agents, so it does not grade its own work
 JUDGE_MODEL = "qwen/qwen3.8-27b"
 
+def parse_score(text: str):
+    """Return the last 'SCORE: n' (1-5) in the judge's reply, or None."""
+    scores = re.findall(r'SCORE:\s*([1-5])\b', text)
+    return int(scores[-1]) if scores else None
+
 def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -> dict:
     has_headers = bool(re.search(r'^#{1,3}\s+', review_text, re.MULTILINE))
     has_tables = "|" in review_text
@@ -88,9 +93,12 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
 Task:
 1. List up to 5 claims in the review that the code above does not support.
 2. Score factual grounding and actionability:
-   5 = every claim is supported and every action is specific
-   3 = some claims are unsupported or actions are vague
+   5 = no unsupported claims, and every action is specific
+   4 = one minor unsupported or vague claim
+   3 = two or three unsupported claims, or many vague actions
+   2 = four or more unsupported claims, or one serious false finding
    1 = mostly unsupported
+Do not count a claim as unsupported just because it is brief or low severity.
 End with one line in exactly this form: SCORE: <number from 1 to 5>"""
 
             res = eval_llm.invoke([
@@ -99,9 +107,7 @@ End with one line in exactly this form: SCORE: <number from 1 to 5>"""
             ])
             raw_content = res.content.strip() if res and res.content else ""
             print(f"--- [EVAL] Judge notes ---\n{raw_content}")
-            scores = re.findall(r'SCORE:\s*([1-5])\b', raw_content)
-            if scores:
-                llm_score = int(scores[-1])
+            llm_score = parse_score(raw_content)
         except Exception as e:
             print(f"--- [EVAL ERROR] Inline LLM Judge failed: {e} ---")
 
@@ -143,8 +149,10 @@ def analyze_repo(request: RepoRequest):
 
     except HTTPException as he:
         raise he
+    except ValueError as ve:
+        raise HTTPException(status_code=400, detail=str(ve).rstrip("."))
     except Exception as e:
         err_type, err_value, err_tb = sys.exc_info()
         formatted_tb = "".join(traceback.format_exception(err_type, err_value, err_tb))
         print("CRASH TRACEBACK:\n", formatted_tb)
-        raise HTTPException(status_code=500, detail=str(err_value))
+        raise HTTPException(status_code=500, detail="Analysis failed. Check your API key and try again shortly")
