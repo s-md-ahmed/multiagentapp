@@ -21,9 +21,9 @@ Scanning an entire codebase in a single prompt can mix security risks, logic bug
 ## Tech Stack & Observability
 
 - **Backend & API:** Python 3.11, FastAPI, Uvicorn, Pydantic, GitPython, `python-dotenv`
-- **Agent Orchestration & LLM:** LangGraph, LangChain Groq (`ChatGroq`, `openai/gpt-oss-20b`)
+- **Agent Orchestration & LLM:** LangGraph, LangChain Groq (`ChatGroq`): `openai/gpt-oss-20b` for the agents, `qwen/qwen3.8-27b` for the judge
 - **Tracing & Error Monitoring:** LangSmith (via `LANGCHAIN_TRACING_V2` / `LANGCHAIN_PROJECT`) and Sentry (`sentry-sdk`)
-- **Frontend:** Vanilla HTML5, CSS3, JavaScript (`Fetch API`), Marked.js
+- **Frontend:** Vanilla HTML5, CSS3, JavaScript (`Fetch API`), Marked.js, DOMPurify
 - **Containerization & CI/CD:** Docker (`python:3.11-slim`), GitHub Actions, Render
 
 ---
@@ -60,6 +60,21 @@ A complete end-to-end walkthrough of the deployed application analyzing a live G
 
 ---
 
+## Run Locally
+
+Requires Python 3.11, Git and a Groq API key.
+
+```bash
+git clone https://github.com/s-md-ahmed/multiagentapp
+cd multiagentapp
+pip install -r backend/requirements.txt
+uvicorn backend.app.main:app --port 8000
+```
+
+Open `http://localhost:8000`, paste your Groq key and a public GitHub repository URL.
+
+---
+
 ## Testing & Verification
 
 End-to-end test runs and verification screenshots are documented in [`TESTING.md`](./TESTING.md), covering standard repository analysis, adversarial/prompt-injection defense, invalid input error handling, and multi-file full-stack repository analysis.
@@ -68,7 +83,7 @@ End-to-end test runs and verification screenshots are documented in [`TESTING.md
 
 ## Key Features
 
-- **BYOK Support with Environment Fallback:** Accepts a user-supplied Groq API key per request (`groq_api_key` in the UI/API) without storing keys persistently, falling back to `GROQ_API_KEY` when configured on the server.
+- **Bring Your Own Key (BYOK):** Requires a user-supplied Groq API key with each request (`groq_api_key` in the UI/API). The app code does not save it.
 - **Parallel LangGraph Execution:** Runs `security` and `bug_hunter` concurrently before `architect` generates the final report.
 - **Untrusted Repository Guardrails:** Clones with `depth=1` into temporary directories with path-traversal checks, prioritizes high-impact files within a `10,000`-character budget, and wraps untrusted code and review outputs in boundary tags with system-level anti-injection rules.
 - **Inline Evaluation Banner:** Displays structural compliance and an LLM quality judge score right above the rendered Markdown review in the web UI.
@@ -80,4 +95,5 @@ End-to-end test runs and verification screenshots are documented in [`TESTING.md
 
 - **Bounded Context vs. Full-Repo Coverage:** The `10,000`-character cap and priority ordering keep free-tier token usage and response times predictable, which means large repositories truncate lower-priority or peripheral files.
 - **Prompt Boundaries Are Probabilistic:** XML boundary tags and system instructions reduce prompt-injection risk in untrusted repositories, though no prompt-level defense is a hard security guarantee.
+- **LLM Judge Is Indicative Only:** The judge sees only the first 5,000 characters of code and 6,000 of the review. Verify findings manually.
 - **Free-Tier Hosting:** Render free instances can experience cold-start delays on initial requests after idle periods.
