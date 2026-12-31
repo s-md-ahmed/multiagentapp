@@ -51,6 +51,9 @@ class RepoRequest(BaseModel):
 
 from .agent_crew import app_graph, DEFAULT_MODEL
 
+# A different model from the agents, so it does not grade its own work
+JUDGE_MODEL = "qwen/qwen3.8-27b"
+
 def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -> dict:
     has_headers = bool(re.search(r'^#{1,3}\s+', review_text, re.MULTILINE))
     has_tables = "|" in review_text
@@ -61,8 +64,9 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
         try:
             eval_llm = ChatGroq(
                 api_key=api_key,
-                model_name=DEFAULT_MODEL,
-                temperature=0.1
+                model_name=JUDGE_MODEL,
+                temperature=0,
+                max_tokens=1500
             )
 
             judge_system = (
@@ -74,24 +78,30 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
             prompt = f"""Evaluate the following AI-generated code review based on the repository context.
 
 <untrusted_repo_code>
-{code_context[:5000]}
+{code_context}
 </untrusted_repo_code>
 
 <review_output>
-{review_text[:6000]}
+{review_text}
 </review_output>
 
-Task: Rate the actionability and factual grounding on a scale of 1 to 5.
-Output format: Return ONLY a single integer score from 1 to 5."""
+Task:
+1. List up to 5 claims in the review that the code above does not support.
+2. Score factual grounding and actionability:
+   5 = every claim is supported and every action is specific
+   3 = some claims are unsupported or actions are vague
+   1 = mostly unsupported
+End with one line in exactly this form: SCORE: <number from 1 to 5>"""
 
             res = eval_llm.invoke([
                 ("system", judge_system),
                 ("user", prompt)
             ])
             raw_content = res.content.strip() if res and res.content else ""
-            match = re.search(r'([1-5])', raw_content)
-            if match:
-                llm_score = int(match.group(1))
+            print(f"--- [EVAL] Judge notes ---\n{raw_content}")
+            scores = re.findall(r'SCORE:\s*([1-5])\b', raw_content)
+            if scores:
+                llm_score = int(scores[-1])
         except Exception as e:
             print(f"--- [EVAL ERROR] Inline LLM Judge failed: {e} ---")
 
