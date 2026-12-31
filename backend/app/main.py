@@ -71,7 +71,9 @@ def evaluate_review_quality(code_context: str, review_text: str, api_key: str) -
                 api_key=api_key,
                 model_name=JUDGE_MODEL,
                 temperature=0,
-                max_tokens=1500
+                max_tokens=1500,
+                # Stops hidden "thinking" from using up the tokens before the score
+                reasoning_effort="none"
             )
 
             judge_system = (
